@@ -1,0 +1,12 @@
+test_all_starters (test_fullstack_schema.FullSchema.test_all_starters) ... ok
+test_bad_reference (test_fullstack_schema.FullSchema.test_bad_reference) ... ok
+test_color_status_normalization (test_fullstack_schema.FullSchema.test_color_status_normalization) ... ok
+test_duplicate (test_fullstack_schema.FullSchema.test_duplicate) ... ok
+test_export (test_fullstack_schema.FullSchema.test_export) ... ok
+test_invalid_keys (test_fullstack_schema.FullSchema.test_invalid_keys) ... ok
+test_page_slug (test_fullstack_schema.FullSchema.test_page_slug) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.005s
+
+OK
