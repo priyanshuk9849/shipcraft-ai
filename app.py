@@ -21,17 +21,17 @@ async def security(r:Request,call_next):
  host=r.headers.get("host","")
  allowed={f"127.0.0.1:{PORT}",f"localhost:{PORT}"}
  if host not in allowed:return JSONResponse({"detail":"Loopback host required"},status_code=403)
- if r.url.path.startswith(("/api/","/preview/","/fullstack-preview/")) and not secrets.compare_digest(r.cookies.get("sc_session",""),TOKEN):
+ if r.url.path.startswith(("/api/","/preview/","/fullstack-preview/","/agent-preview/")) and not secrets.compare_digest(r.cookies.get("sc_session",""),TOKEN):
   return JSONResponse({"detail":"Open the local workspace first"},status_code=401)
  if r.method not in {"GET","HEAD"}:
   if r.headers.get("origin") not in {f"http://{host}"}:return JSONResponse({"detail":"Same-origin request required"},status_code=403)
   length=r.headers.get("content-length")
-  if not length or not length.isdecimal() or int(length)>32768:return JSONResponse({"detail":"Request too large or missing length"},status_code=413)
+  if not length or not length.isdecimal() or int(length)>(65536 if r.url.path.startswith("/api/agent-projects/") else 32768):return JSONResponse({"detail":"Request too large or missing length"},status_code=413)
  res=await call_next(r)
  res.headers["X-Content-Type-Options"]="nosniff";res.headers["Referrer-Policy"]="no-referrer"
  res.headers["Cache-Control"]="no-store"
  res.headers["X-Frame-Options"]="SAMEORIGIN"
- if not r.url.path.startswith(("/preview/","/fullstack-preview/")):
+ if not r.url.path.startswith(("/preview/","/fullstack-preview/","/agent-preview/")):
   res.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'"
  return res
 @app.get("/",response_class=HTMLResponse)
@@ -139,3 +139,6 @@ def preview(pid:str,asset:str):
 
 from fullstack_builder import install as install_fullstack
 install_fullstack(app,db,DB,PORT,MODEL_ENABLED,MODEL_TOKEN,MODEL_LOCK)
+
+from agent_studio import install as install_agent_studio
+install_agent_studio(app,db,ROOT,MODEL_ENABLED,MODEL_TOKEN,MODEL_LOCK,TOKEN)
