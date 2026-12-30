@@ -1,0 +1,11 @@
+test_bad_fields (test_engine.EngineTests.test_bad_fields) ... ok
+test_duplicate (test_engine.EngineTests.test_duplicate) ... ok
+test_exports (test_engine.EngineTests.test_exports) ... ok
+test_injection (test_engine.EngineTests.test_injection) ... ok
+test_target (test_engine.EngineTests.test_target) ... ok
+test_templates (test_engine.EngineTests.test_templates) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.036s
+
+OK
