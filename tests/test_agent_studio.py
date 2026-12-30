@@ -16,7 +16,7 @@ class Reply:
  def __init__(self,x):self.x=x
  def __enter__(self):return self
  def __exit__(self,*a):pass
- def read(self,*a):return json.dumps({"choices":[{"message":{"content":json.dumps(self.x)}}]}).encode()
+ def read(self,*a):return json.dumps({"choices":[{"message":{"content":self.x if isinstance(self.x,str) else json.dumps(self.x)}}]}).encode()
 class Tests(unittest.TestCase):
  def setUp(self):
   self.c=TestClient(app,base_url="http://127.0.0.1:8769")
@@ -44,6 +44,18 @@ class Tests(unittest.TestCase):
   self.assertEqual(len(self.c.get(path+"/history").json()),3)
   z=zipfile.ZipFile(io.BytesIO(self.c.get(path+"/export").content));self.assertIsNone(z.testzip());self.assertIn("Book Garden",z.read("website/index.html").decode())
   self.assertEqual(self.c.post(path+"/restore",json={"revision":1},headers={"Origin":"http://evil.example"}).status_code,403)
+ def test_missing_behavior_repair_and_data_export(self):
+  plan={**PLAN,"kind":"data","questions":[]}
+  schema={"name":"Book Garden","description":"Track books","color":"#234d3f","entities":[{"key":"books","label":"Books","fields":[{"key":"title","label":"Title","type":"text","required":True}]}]}
+  with self.model(plan):r=self.post(BASE,{"prompt":"Build a library data workspace"})
+  path=BASE+"/"+r.json()["id"]
+  with self.model({**FILES,"app.js":""},FILES["app.js"],schema):
+   b=self.post(path+"/build",{"confirm":True})
+  self.assertEqual(b.status_code,200,b.text)
+  self.assertEqual(b.json()["source"]["files"]["app.js"],FILES["app.js"])
+  z=zipfile.ZipFile(io.BytesIO(self.c.get(path+"/export").content))
+  self.assertIn("data-app/app.py",z.namelist());self.assertEqual(json.loads(z.read("data-app/schema.json"))["entities"][0]["key"],"books")
+  self.assertGreaterEqual(len(self.c.get(path+"/qa").json()["checks"]),8)
  def test_unsafe(self):
   for f in [{"index.html":"<img src='https://x.com/x'>"},{"index.html":"<a href='https://x.com'>click</a>"},{"style.css":"@import 'https://x.com';"},{"app.js":"fetch('https://x.com')"},{"index.html":"<p onclick='x()'>click</p>"},{"app.js":"const = ;"}]:
    with self.subTest(f=f): 
