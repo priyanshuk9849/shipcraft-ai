@@ -59,3 +59,8 @@ Recorded verification logs are included in QA/ (synthetic test data only).
   log is historical, not re-run for this visual update.
 - Local Linux browser verification; Windows device and public internet
   deployment not tested. Theme changes are not arbitrary page/code generation.
+
+## V2.2 — Conversation-first browser compiler
+- 17 conversation/validation checks and 18 independently launched backend/security checks passed, including custom clinic records, relationships, page copy and Noir theme; actual SQLite data survived restart, unauthorized/cross-account requests denied, SQL-shaped input inert.
+- Additional local builder API checks: unauthenticated import denied; chat entry and assets served; validated conversational schema imported into the protected workspace; actual preview signup, SQLite and invalid preset rejection passed.
+- Online rule-based interview, not hosted Qwen. The generated app's backend is real and runs locally. No comprehensive security audit or guarantee of immunity from attack. Production prerequisites in SECURITY.md.

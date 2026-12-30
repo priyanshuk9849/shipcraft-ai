@@ -38,6 +38,15 @@ async def security(r:Request,call_next):
 def home():
  r=HTMLResponse((ROOT/"static/index.html").read_text());r.set_cookie("sc_session",TOKEN,httponly=True,samesite="strict",path="/");return r
 app.mount("/static",StaticFiles(directory=ROOT/"static"),name="static")
+@app.get("/chat-builder/",response_class=HTMLResponse)
+def chat_builder():
+ r=HTMLResponse((ROOT/"docs/index.html").read_text(encoding="utf-8"));r.set_cookie("sc_session",TOKEN,httponly=True,samesite="strict",path="/");return r
+@app.get("/chat-builder/{name}")
+def chat_asset(name:str):
+ types={"demo.css":"text/css","demo.js":"application/javascript","chat-planner.js":"application/javascript","compiler-files.json":"application/json"}
+ if name not in types:raise HTTPException(404,"Not found")
+ return Response((ROOT/"docs"/name).read_bytes(),media_type=types[name])
+
 def row(r):
  return {"id":r["id"],"version":r["version"],"definition":json.loads(r["def"]),"updated":r["updated"]}
 def get(p):
