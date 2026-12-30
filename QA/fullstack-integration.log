@@ -1,0 +1,54 @@
+PASS unauthenticated builder blocked
+PASS cross-origin/missing Origin blocked
+PASS actual full-stack preview route
+PASS real dynamic schema
+PASS preview records require login
+PASS register a@example.test
+PASS secure session flags
+PASS {"id":"2120e27df150d1ecfb005950322b1640","data":{"name":"Example Company","email":"lead@example.test","phone":null},"version":1,"created":1798603477.5376253,"updated":1798603477.5376253}
+PASS valid relationship persisted
+PASS counts from DB
+PASS password salted and hashed, not plaintext
+PASS generated app blocks foreign origin
+PASS generated app host check
+PASS oversized request blocked
+PASS referenced parent deletion rejected
+PASS optimistic edit rejects stale version
+PASS invalid type rejected
+PASS invalid status rejected
+PASS register b@example.test
+PASS secure session flags
+PASS account B sees no account A records
+PASS account B direct record blocked
+PASS account B update blocked
+PASS account B delete blocked
+PASS cross-account reference blocked
+PASS logout
+PASS logout revokes session
+PASS invalid login blocked
+PASS login
+PASS successful update increments version
+PASS successful delete
+PASS deleted record not returned
+PASS save new revision
+PASS stale builder save blocked
+PASS revision data isolated
+PASS old preview data preserved
+PASS invalid relation schema rejected
+PASS actual fullstack export
+PASS independent source files and launcher
+PASS preview DB and auth not exported
+PASS generated app starts independently
+PASS standalone auth enforced
+PASS standalone account creation
+PASS no preview data leaked
+PASS standalone data stored
+PASS database and auth survive restart
+PASS custom public page and dark theme applied
+PASS centered landing layout
+PASS browser preview signup, 3 linked collections and actual booking
+PASS browser export download
+PASS mobile builder width
+PASS independent browser registration, CRUD and reload
+PASS no browser JS errors: []
+TOTAL 53 checks passed
