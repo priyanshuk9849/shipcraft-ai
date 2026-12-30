@@ -1,8 +1,8 @@
 # ShipCraft AI · V2.1
 
-**[Live browser template builder](https://priyanshuk9849.github.io/shipcraft-ai/)** · [Source and documentation](https://github.com/priyanshuk9849/shipcraft-ai)
+**[Live conversational website builder](https://priyanshuk9849.github.io/shipcraft-ai/)** · [Source and documentation](https://github.com/priyanshuk9849/shipcraft-ai)
 
-The hosted GitHub Pages edition is a real template-based browser compiler and visual preview. It exports runnable full-stack source; it does **not** run Python, AI inference, account registration or persistent database APIs on GitHub Pages. The full local source below supports these features when started on a computer.
+The hosted GitHub Pages edition is a conversational, deterministic browser compiler and visual preview. It asks questions about business goals, collections and fields, page content, and design before generating the website. It exports runnable full-stack source; it does **not** run Python, AI inference, account registration or persistent database APIs on GitHub Pages. The full local source below supports these features when started on a computer.
 
 ## Original offline app builder
 A working schema-based no-code application compiler, not a production SaaS. Landing page, persistent SQLite projects, editable fields, revisions, preview, local records, exports. Supported targets: installable PWA (local/offline), Chrome/Edge Manifest V3 unpacked extension, and an Electron desktop **source project**. All records are stored on the device of the exported application; cloud sync, authentication in exported apps, integrations and mobile binaries are not implemented. The preview uses a separate storage namespace.
@@ -64,3 +64,8 @@ revision, then download the source ZIP. The new revision has a fresh preview
 database; previous test data stays in its saved revision. Existing definitions
 without a preset default to Classic. No model inference needed for theme
 changes. Other offline exports and app generation are unchanged.
+
+## V2.2 — Conversational requirements and security
+The online builder no longer uses a starter-kit dropdown. Describe your idea, give the business name, choose or customize database collections, field types and relations, public page copy, and theme through chat. Confirm the reviewed blueprint before generating or exporting. The interview is rule-based in the browser; optional Qwen generation runs in the full local edition. Unsupported integrations are called out rather than simulated. The export enforces strict schema validation, parameterized SQL, account-owned records, hashed sessions, JSON body/size/origin checks and response security headers. Site deployment still needs independent security review; no guarantee of immunity from attack.
+
+When running the local ShipCraft server, open http://127.0.0.1:8769/chat-builder/ for the same chat. After confirmation, Start real local preview persists the validated definition and creates the actual local FastAPI test app. Open the generated app to create an account and use the database. The local model still runs via the optional existing Qwen prompt planner.
