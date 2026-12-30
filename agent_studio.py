@@ -45,6 +45,10 @@ def validate_files(files):
    if check.returncode:raise ValueError("JavaScript syntax check failed")
   except subprocess.TimeoutExpired:raise ValueError("JavaScript syntax check timed out")
  return dict(files)
+def interactive_warning(files):
+ if re.search(r"<button\b",files["index.html"],re.I) and not re.search(r"addEventListener|\.on(?:click|change|input|submit)\s*=",files["app.js"]):
+  return "Buttons exist but no event binding was identified; review interaction behavior."
+ return None
 def validate_plan(raw):
  if not isinstance(raw,dict):raise ValueError("Invalid plan")
  name=clean_text(raw.get("name"),70); summary=clean_text(raw.get("summary"),600)
@@ -78,15 +82,20 @@ def install(app,db,root,model_enabled,model_token,model_lock,session):
  CREATE TABLE IF NOT EXISTS agent_projects(id TEXT PRIMARY KEY,name TEXT NOT NULL,brief TEXT NOT NULL,plan TEXT NOT NULL,history TEXT NOT NULL,revision INTEGER NOT NULL,updated REAL NOT NULL);
  CREATE TABLE IF NOT EXISTS agent_versions(pid TEXT NOT NULL,revision INTEGER NOT NULL,files TEXT NOT NULL,schema_json TEXT,created REAL NOT NULL,note TEXT NOT NULL,PRIMARY KEY(pid,revision));
  """)
- def model(system,user,limit,shape=None):
+ def model(system,user,limit,shape=None,raw=False):
   if not model_enabled:raise HTTPException(503,"Start ShipCraft With AI to use the coding agent. No template fallback.")
   if not model_lock.acquire(False):raise HTTPException(429,"Local model is busy. Try again when the current task finishes.")
   try:
    payload={"model":"local","messages":[{"role":"system","content":system},{"role":"user","content":user}],"temperature":0.2,"max_tokens":limit,"response_format":{"type":"json_object"}}
-   if shape:payload["response_format"]["schema"]=shape
+   if raw:payload.pop("response_format",None)
+   elif shape:payload["response_format"]["schema"]=shape
    req=urllib.request.Request("http://127.0.0.1:8771/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+model_token})
    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=240) as r:out=json.loads(r.read(180000))
    ans=out["choices"][0]["message"]["content"]
+   if raw:
+    ans=ans.strip()
+    fenced=re.fullmatch(r"```(?:javascript|js)?\s*\n(.*?)\n?```",ans,re.S|re.I)
+    return {"content":fenced.group(1).strip() if fenced else ans}
    return json.loads(ans)
   except (ValueError,KeyError,IndexError,TypeError,OSError,TimeoutError) as e:raise HTTPException(502,"AI did not return valid code. No previous revision changed; retry with a shorter request.") from e
   finally:model_lock.release()
@@ -145,6 +154,11 @@ def install(app,db,root,model_enabled,model_token,model_lock,session):
   except ValueError as e:
    repair=json.dumps({"original_request":prompt,"invalid_source":generated,"validation_error":str(e)},ensure_ascii=False)
    files=bounded(validate_files,model(code_system+" Repair the reported validation error and return all three complete files.",repair,2200,shape))
+  if interactive_warning(files):
+   js=model("You are a JavaScript engineer. Return only executable browser JavaScript, no JSON or prose. Implement the given HTML controls with DOM event listeners. Example: const b=document.getElementById('toggle'); if(b) b.addEventListener('click',()=>{document.getElementById('result').textContent='Selected';}); No network, storage or navigation. Use existing element ids and classes.", "Requirement: "+p["brief"]+"\nHTML:\n"+files["index.html"]+"\nWrite the complete app.js now.",1000,raw=True)
+   if not isinstance(js,dict) or not isinstance(js.get("content"),str):raise HTTPException(422,"AI did not implement the interaction")
+   files=bounded(validate_files,{**files,"app.js":js["content"]})
+   if interactive_warning(files):raise HTTPException(422,"AI did not return identifiable event handlers; retry. No revision saved.")
   schema=None
   if p["plan"]["kind"]=="data":
    spec="""Return ONLY valid JSON for an authenticated CRUD data app: name, description, color (hex), entities (1-4). Entity key lowercase snake_case, label, fields 1-6. Field key, label, type text/number/date/email/status/reference, required true/false. First field required text. References include entity key of other entity. Status options list. No external integration. Example {"name":"Book Club","description":"Track books","color":"#5978bc","entities":[{"key":"books","label":"Books","fields":[{"key":"title","label":"Title","type":"text","required":true}]}]}."""
@@ -159,13 +173,17 @@ def install(app,db,root,model_enabled,model_token,model_lock,session):
   if target not in ("auto",*NAMES):raise HTTPException(422,"Select automatic or a source file")
   if target=="auto":
    if sum(len(v) for v in old["files"].values())>13000:raise HTTPException(422,"Large project: select an individual source file for this edit")
-   changed=model("You are a coding agent. Read all existing files. Make requested changes across only the necessary files. Return JSON mapping changed filenames (index.html, style.css, app.js) to complete replacement contents. Omit untouched files. Keep existing functionality. HTML body fragment, no script/style/form/inline handlers/inline styles/external links/SVG. CSS no imports or URLs. JS no network/storage/navigation. Do not invent backend changes.",json.dumps({"request":message,"files":old["files"]},ensure_ascii=False),2500)
+   changed=model("You are a coding agent. Read all existing files. Make requested changes across only the necessary files. Return JSON mapping changed filenames (index.html, style.css, app.js) to complete replacement contents. Omit untouched files. Keep existing functionality. HTML body fragment, no script/style/form/inline handlers/inline styles/external links/SVG. CSS no imports or URLs. JS no network/storage/navigation. Do not invent backend changes.",json.dumps({"request":message,"files":old["files"]},ensure_ascii=False),2500,{"type":"object","properties":{k:{"type":"string"} for k in NAMES},"additionalProperties":False})
    if not isinstance(changed,dict) or not changed or not set(changed)<=set(NAMES):raise HTTPException(422,"AI returned an invalid file patch; no changes saved")
    files=bounded(validate_files,{**old["files"],**changed})
   else:
-   changed=model("Modify ONLY selected source file to satisfy request, retain existing behavior. Return JSON with only content (complete replacement source). HTML body fragment; no scripts, styles, forms, inline handlers, inline styles, external URLs or SVG. CSS no URL/import. JS no network, storage or navigation. Do not claim changes outside this file.",json.dumps({"request":message,"file":target,"source":old["files"][target],"other_file_context":{k:v[:1000] for k,v in old["files"].items() if k!=target}},ensure_ascii=False),2300,{"type":"object","properties":{"content":{"type":"string"}},"required":["content"],"additionalProperties":False})
+   if target=="app.js":
+    changed=model("You are a JavaScript engineer. Return only executable JavaScript, no JSON or explanation. Use existing HTML IDs/classes and DOM listeners. No network, storage or navigation. Example: const b=document.getElementById('toggle'); if(b) b.addEventListener('click',()=>{document.getElementById('result').textContent='Selected';});","HTML:\n"+old["files"]["index.html"]+"\nCurrent JavaScript:\n"+old["files"]["app.js"]+"\nRequested change: "+message+"\nWrite complete app.js.",1500,raw=True)
+   else:
+    changed=model("Modify ONLY selected source file to satisfy request, retain existing behavior. Return JSON with only content (complete replacement source). HTML body fragment; no scripts, styles, forms, inline handlers, inline styles, external URLs or SVG. CSS no URL/import. JS no network, storage or navigation. Do not claim changes outside this file.",json.dumps({"request":message,"file":target,"source":old["files"][target],"other_file_context":{k:v[:1000] for k,v in old["files"].items() if k!=target}},ensure_ascii=False),2300,{"type":"object","properties":{"content":{"type":"string"}},"required":["content"],"additionalProperties":False})
    if not isinstance(changed,dict) or not isinstance(changed.get("content"),str):raise HTTPException(422,"Malformed edit")
    files=bounded(validate_files,{**old["files"],target:changed["content"]})
+   if target=="app.js" and interactive_warning(files):raise HTTPException(422,interactive_warning(files))
   return save(pid,p,files,old["schema"],"AI edit: "+message[:120],(p["history"]+[{"role":"user","content":message}])[-12:])
  @app.post("/api/agent-projects/{pid}/save")
  def manual(pid:str,body:dict):
@@ -188,6 +206,8 @@ def install(app,db,root,model_enabled,model_token,model_lock,session):
   p=get(pid);v=version(pid,p["revision"])
   bounded(validate_files,v["files"])
   checks=[{"name":"HTML allowlist and internal links","status":"passed"},{"name":"CSS external-resource restrictions","status":"passed"},{"name":"JavaScript restricted-source scan","status":"passed"},{"name":"JavaScript syntax parser","status":"passed" if shutil.which("node") else "not run (Node unavailable)"},{"name":"Preview isolation configuration","status":"configured"},{"name":"Browser business-logic tests","status":"manual review required"}]
+  warning=interactive_warning(v["files"])
+  checks.append({"name":"Interactive controls / script presence","status":"review needed: "+warning if warning else "no empty-script warning"})
   if v["schema"]:
    bounded(validate_full,v["schema"])
    checks.append({"name":"Database schema / reference validation","status":"passed"})
