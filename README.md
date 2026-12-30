@@ -69,3 +69,17 @@ changes. Other offline exports and app generation are unchanged.
 The online builder no longer uses a starter-kit dropdown. Describe your idea, give the business name, choose or customize database collections, field types and relations, public page copy, and theme through chat. Confirm the reviewed blueprint before generating or exporting. The interview is rule-based in the browser; optional Qwen generation runs in the full local edition. Unsupported integrations are called out rather than simulated. The export enforces strict schema validation, parameterized SQL, account-owned records, hashed sessions, JSON body/size/origin checks and response security headers. Site deployment still needs independent security review; no guarantee of immunity from attack.
 
 When running the local ShipCraft server, open http://127.0.0.1:8769/chat-builder/ for the same chat. After confirmation, Start real local preview persists the validated definition and creates the actual local FastAPI test app. Open the generated app to create an account and use the database. The local model still runs via the optional existing Qwen prompt planner.
+
+## V3 Agent Studio (actual local coding model)
+
+**Not the browser-only schema wizard.** Agent Studio is a separate local-first workspace:
+- Plan mode interprets free-form requirements, including Hinglish; refine the plan in chat and explicitly approve the build.
+- Qwen generates real HTML, CSS and JavaScript. Build and subsequent changes are stored as versioned source files. The default revision mode can change multiple files; choose an individual file for focused changes.
+- Interactive preview runs in a browser sandbox on a separate restricted document; desktop/mobile sizes, direct source editing, revision restore and ZIP export.
+- For CRUD data apps, an additional AI-generated validated schema produces an independent authenticated FastAPI/SQLite app. It has real registration, CRUD and isolated accounts. Custom frontend and data workspace are **not automatically wired together**. Arbitrary Python/server commands, external APIs, custom auth, payments, and public hosting are not supported by this release.
+- No model fallback is disguised as an AI response: if Qwen is offline or output fails validation, the build stops without replacing the earlier version.
+
+### Run on Windows
+Download the repository ZIP, extract it, and double-click `Start-ShipCraft-With-AI.cmd`. It downloads the pinned ~1.1 GB Apache-2.0 Qwen2.5-Coder model and verified CPU llama.cpp runtime on first run. Open http://127.0.0.1:8769/agent-studio/ on the same computer. Python 3.11+ and sufficient RAM/disk are required; 4 threads and 8192 model context are configured. The AI may take minutes; this is a small CPU model, not Lovable's cloud-scale agent. The existing offline/PWA/extension/desktop and schema compiler modes remain available.
+
+**GitHub Pages cannot run the AI or Python backend.** The live browser edition remains an explicitly limited rule-based builder. This local studio is not a hosted multi-tenant SaaS. A production version needs isolated build workers, authenticated tenant routing, API secrets management, stronger models, a deployment queue, external integration review, abuse controls, observability and independent security testing.
