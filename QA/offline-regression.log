@@ -1,0 +1,2 @@
+PASS: HTTP security controls, project CRUD, revision history, all 3 ZIPs, studio preview, mobile layout, actual PWA offline reload
+SKIP: full browser extension installation (headless shell lacks extensions UI)
