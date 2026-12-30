@@ -1,0 +1,28 @@
+PASS old projects default to Classic
+PASS invalid preset rejected: unknown
+PASS invalid preset rejected: <script>
+PASS invalid preset rejected: {}
+PASS invalid preset rejected: None
+PASS eight visual theme tiles
+PASS aurora selected and instantly applied
+PASS classic selected and instantly applied
+PASS forest selected and instantly applied
+PASS linen selected and instantly applied
+PASS noir selected and instantly applied
+PASS ocean selected and instantly applied
+PASS studio selected and instantly applied
+PASS sunset selected and instantly applied
+PASS eight distinct actual landing gradients
+PASS custom accent immediately applied
+PASS unsaved theme not exported
+PASS saved Aurora layout
+PASS design persisted in DB
+PASS export includes saved theme
+PASS standalone exported theme renders
+PASS theme retained in signed-in dashboard
+PASS actual styled app signup and record write
+PASS selection restored on reload
+PASS mobile builder no horizontal overflow
+PASS mobile generated preview no horizontal overflow
+PASS no browser JavaScript errors []
+TOTAL 27 checks passed
