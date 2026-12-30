@@ -1,5 +1,5 @@
 # Security scope (ShipCraft V2.2)
-The hosted browser compiler is static. It does not accept credentials, customer records, remote prompts, or executable uploaded code. The requirements interview stays in memory in the browser. User-provided text is escaped in sandboxed design previews; the archive is assembled from known source assets and a bounded, validated declarative schema. Unsupported live integrations are flagged, not faked.
+The hosted browser compiler is static. It does not accept credentials, customer records, remote prompts, or executable uploaded code. The requirements interview stays in memory in the browser. User-provided text is escaped in inert, Shadow DOM-isolated design previews; the archive is assembled from known source assets and a bounded, validated declarative schema. Unsupported live integrations are flagged, not faked.
 
 Generated Python apps enforce:
 - per-account records and reference authorization with parameterized SQL;
