@@ -21,7 +21,7 @@ try:
    except OSError:time.sleep(1)
   else:raise RuntimeError('CPU model did not become healthy')
  import uvicorn
- print(f'ShipCraft: http://127.0.0.1:{a.port}',flush=True)
+ print(f'ShipCraft Agent Studio: http://127.0.0.1:{a.port}/agent-studio/',flush=True)
  uvicorn.run('app:app',host='127.0.0.1',port=a.port)
 finally:
  if model is not None: model.terminate();model.wait(timeout=10)
