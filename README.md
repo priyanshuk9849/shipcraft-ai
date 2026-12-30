@@ -1,0 +1,66 @@
+# ShipCraft AI · V2.1
+
+**[Live browser template builder](https://priyanshuk9849.github.io/shipcraft-ai/)** · [Source and documentation](https://github.com/priyanshuk9849/shipcraft-ai)
+
+The hosted GitHub Pages edition is a real template-based browser compiler and visual preview. It exports runnable full-stack source; it does **not** run Python, AI inference, account registration or persistent database APIs on GitHub Pages. The full local source below supports these features when started on a computer.
+
+## Original offline app builder
+A working schema-based no-code application compiler, not a production SaaS. Landing page, persistent SQLite projects, editable fields, revisions, preview, local records, exports. Supported targets: installable PWA (local/offline), Chrome/Edge Manifest V3 unpacked extension, and an Electron desktop **source project**. All records are stored on the device of the exported application; cloud sync, authentication in exported apps, integrations and mobile binaries are not implemented. The preview uses a separate storage namespace.
+
+## Run
+Windows: extract and run Start-ShipCraft.cmd. Linux/macOS: python -m venv .venv; source .venv/bin/activate; pip install -r requirements.txt; python start.py. Open http://127.0.0.1:8769. Single operator, bind loopback only, not a shared service. Access guarded by loopback host, session cookie and same-origin mutation checks. No public deployment or multi-tenant account system yet.
+
+## CPU-only AI (optional)
+Use Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF Q4_K_M (Apache-2.0), downloaded from https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/tree/f86cb2c1fa58255f8052cc32aeede1b7482d4361, filename qwen2.5-coder-1.5b-instruct-q4_k_m.gguf, size 1117320768 bytes, SHA256 cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046. Download the appropriate official CPU llama.cpp release: https://github.com/ggml-org/llama.cpp/releases/tag/b13759. Verify artifact checksums. Start with python start.py --model PATH_TO_GGUF --llama-server PATH_TO_LLAMA_SERVER. Both processes bind loopback; a generated authentication key connects them. 4 CPU threads, no GPU layers, 2048 context. AI only proposes constrained app schema JSON, not executable arbitrary code. Invalid output is rejected; the fallback is explicitly template-based. Fine-tuning is not completed; training data requires validated examples and separate evaluation.
+
+## Exports
+Save the editor before selecting target. PWA: extract, serve on localhost or HTTPS, install from browser; offline after first cache. Extension: extract, Load unpacked using browser developer tools; no declared host permissions; Store acceptance is not claimed. Desktop: extract, npm install, npm start; Windows installer build on Windows using npm run package:win (unsigned, requires Node, build dependencies, signing separately). A source package is not a compiled binary. CSV formula prevention, JSON backup/import. Test exports before deploying production data.
+
+## Next
+Advanced designer, multi-tenant auth + DB isolation, shared backend data, tested platform capability matrix, isolated build workers, signed installers, mobile build, GitHub integrations, policy reviews and deployment. Do not expose local V1 to the internet.
+
+Windows shortcut **Start-ShipCraft-With-AI.cmd** downloads the pinned Q4 model and official CPU runtime (~1.15 GB total), verifies SHA-256, and starts inference. Windows execution not tested here. The local template generator works without downloads. Training examples (27 synthetic seeds, 6 held out) are included as initial data, not a trained model.
+
+## V2 — Full-stack Website Factory
+
+The approved peach-pink builder theme is retained. Click **Build full-stack website**.
+Use a starter kit (CRM, store operations, bookings, school or blank) or describe
+a custom website. With the verified Qwen CPU runtime enabled, it proposes a
+declarative schema; no arbitrary generated code is executed. Without the model
+the template planner is explicitly identified. The deterministic compiler generates:
+- Responsive branded public landing, light/dark themes, split/center layouts,
+  and editable public content pages.
+- Private authenticated dashboard, up to six relational collections and
+  up to ten fields per collection: text, email, number, date, status, references.
+- Genuine FastAPI REST backend and SQLite database; user-scoped CRUD,
+  search, relationship integrity, optimistic update checks and persisted sessions.
+- Password hashing with unique salt and PBKDF2, hashed expiring session tokens,
+  HTTP-only same-site cookies, request origin/host checks, size/rate limits.
+- Isolated live preview for every saved revision (requires separate test
+  signup; changing revision starts a fresh test DB and does not migrate records).
+- Download a full-stack source ZIP (frontend, backend, schema JSON, start.py,
+  Windows launcher, requirements, Dockerfile and deployment notes). It does not
+  contain preview accounts, database records or the LLM weights. Run independent
+  exported website via its Start-Web-App.cmd (local port 8080) or python start.py.
+
+Full-stack backend and offline packages are intentionally separate: original
+PWA, extension and Electron exports still use their own local browser records.
+This release does not synchronize them to the generated database. Models generate
+validated app schemas rather than arbitrary code, complex business logic, payments,
+public production SaaS or unlimited website types. User accounts isolate data but
+do not implement enterprise team roles, e-mail verification or recovery.
+Public hosting, TLS, production monitoring, database migration, and full independent
+security testing remain deployment milestones. No model fine-tuning was performed.
+
+## V2.1 — Website theme gallery
+
+In Website Factory, choose from eight editable design presets: Classic,
+Aurora, Ocean, Noir, Linen, Forest, Studio and Sunset. Each changes the
+actual generated website's palette, typography, surface styles and default
+landing arrangement; the signed-in workspace uses the same design. You can
+override the accent, light/dark setting and split/centered landing layout.
+See live preview before saving. Select **Save design** to create a new
+revision, then download the source ZIP. The new revision has a fresh preview
+database; previous test data stays in its saved revision. Existing definitions
+without a preset default to Classic. No model inference needed for theme
+changes. Other offline exports and app generation are unchanged.
