@@ -1,0 +1,37 @@
+PASS chat opens with question
+PASS clinic prompt proposes patients and appointments
+PASS unsupported payment flagged
+PASS reviewed generated relational schema
+PASS custom page content persisted
+PASS Noir design chosen
+PASS status values stored
+PASS optional phone accepted
+PASS unknown preset blocked
+PASS invalid accent blocked
+PASS duplicate collection blocked
+PASS missing relation blocked
+PASS no public pages path and different business
+PASS too many collections rejected
+PASS invalid reference rejected
+PASS confirmation required
+PASS valid confirmation
+TOTAL 17 planner checks passed; generated ZIP /tmp/tmpuhk442t1/conversation.zip
+PASS archive CRC
+PASS standalone exact conversation schema
+PASS HTTP hardened headers
+PASS cross-origin blocked
+PASS non-JSON body blocked
+PASS account one signup
+PASS account two signup
+PASS real patient record
+PASS linked appointment record
+PASS other account list isolated
+PASS other account direct ID blocked
+PASS cross-account relationship denied
+PASS dashboard reads actual database
+PASS oversized request blocked
+PASS SQL injection string stored as inert data
+PASS users table intact
+PASS unauthenticated data blocked
+PASS record data survives restart
+TOTAL 18 backend/security checks passed
