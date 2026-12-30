@@ -9,7 +9,7 @@ try:
   modelpath=pathlib.Path(a.model).resolve();runtime=pathlib.Path(a.llama_server).resolve()
   if not modelpath.is_file() or not runtime.is_file():p.error('Model or runtime missing')
   key=secrets.token_urlsafe(32);os.environ['SHIPCRAFT_AI']='1';os.environ['SHIPCRAFT_MODEL_KEY']=key
-  model=subprocess.Popen([str(runtime),'-m',str(modelpath),'--host','127.0.0.1','--port','8771','--api-key',key,'--ctx-size','2048','--threads','4','--n-gpu-layers','0','--parallel','1'])
+  model=subprocess.Popen([str(runtime),'-m',str(modelpath),'--host','127.0.0.1','--port','8771','--api-key',key,'--ctx-size','8192','--threads','4','--n-gpu-layers','0','--parallel','1'])
   opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
   for _ in range(90):
    if model.poll() is not None:raise RuntimeError('CPU model process exited')
