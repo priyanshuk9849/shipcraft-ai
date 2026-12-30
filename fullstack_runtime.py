@@ -38,22 +38,32 @@ def create_web(definition,db_path,prefix="",expected_origin=None,preview=False):
    if old[1]>=max_n:raise HTTPException(429,"Rate limit; try again shortly")
    limit[k]=(old[0],old[1]+1);limit.move_to_end(k)
    while len(limit)>2048:limit.popitem(last=False)
+ def protect(res):
+  res.headers["X-Content-Type-Options"]="nosniff";res.headers["Referrer-Policy"]="no-referrer";res.headers["Cache-Control"]="no-store"
+  res.headers["X-Frame-Options"]="SAMEORIGIN" if preview else "DENY"
+  res.headers["Content-Security-Policy"]="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'self';frame-ancestors "+("'self'" if preview else "'none'")
+  res.headers["Permissions-Policy"]="camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+  res.headers["X-Permitted-Cross-Domain-Policies"]="none";res.headers["Cross-Origin-Resource-Policy"]="same-origin"
+  if not preview:res.headers["Cross-Origin-Opener-Policy"]="same-origin"
+  if u.scheme=="https":res.headers["Strict-Transport-Security"]="max-age=31536000"
+  return res
+ def reject(message,status):
+  return protect(JSONResponse({"detail":message},status))
  @app.middleware("http")
  async def security(r,call_next):
   host=r.headers.get("host","")
   allowed={u.netloc}
   if u.hostname in ("localhost","127.0.0.1"):allowed|={f"localhost:{u.port}",f"127.0.0.1:{u.port}"}
-  if host not in allowed:return JSONResponse({"detail":"Host not allowed"},403)
+  if host not in allowed:return reject("Host not allowed",403)
+  if r.method not in ("GET","HEAD","POST","PUT","DELETE"):return reject("Method not allowed",405)
   if r.method not in ("GET","HEAD"):
-   if r.headers.get("origin") not in {f"{u.scheme}://{h}" for h in allowed}:return JSONResponse({"detail":"Same-origin mutation required"},403)
+   if r.headers.get("origin") not in {f"{u.scheme}://{h}" for h in allowed}:return reject("Same-origin mutation required",403)
    length=r.headers.get("content-length")
-   if not length or not length.isdecimal() or int(length)>32768:return JSONResponse({"detail":"Invalid body length"},413)
-  res=await call_next(r)
-  res.headers["X-Content-Type-Options"]="nosniff";res.headers["Referrer-Policy"]="no-referrer";res.headers["Cache-Control"]="no-store"
-  res.headers["X-Frame-Options"]="SAMEORIGIN" if preview else "DENY"
-  res.headers["Content-Security-Policy"]="default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:;connect-src 'self';object-src 'none';base-uri 'none';form-action 'self';frame-ancestors "+("'self'" if preview else "'none'")
-  if u.scheme=="https":res.headers["Strict-Transport-Security"]="max-age=31536000"
-  return res
+   if not length or not length.isdecimal() or int(length)>32768 or r.headers.get("transfer-encoding"):return reject("Invalid body length",413)
+   if r.headers.get("content-type","").split(";",1)[0].strip().lower()!="application/json":return reject("JSON required",415)
+   body=await r.body()
+   if len(body)!=int(length) or len(body)>32768:return reject("Invalid body length",413)
+  return protect(await call_next(r))
  def sha(t):return hashlib.sha256(t.encode()).hexdigest()
  def pw(p,s):return hashlib.pbkdf2_hmac("sha256",p.encode(),bytes.fromhex(s),350000).hex()
  def user(r):
