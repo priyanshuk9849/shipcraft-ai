@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; media-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><style>body { margin: 0; font-family: Arial, sans-serif; background-color: #f1e7dc; } header { background-color: #234d3f; color: white; padding: 10px; text-align: center; } main { padding: 20px; } section { margin-bottom: 20px; } .menu-items { display: flex; flex-wrap: wrap; } .menu-item { width: 33.3%; padding: 10px; box-sizing: border-box; } .menu-item h3 { margin: 0; } .menu-item p { margin-top: 5px; } #filter-button { background-color: #234d3f; color: white; padding: 10px; border: none; border-radius: 5px; cursor: pointer; } #filter-button:hover { background-color: #2ecc71; }</style></head><body>
+  <header>
+    <h1>Bean & Bloom</h1>
+  </header>
+  <main>
+    <section id="hero">
+      <h2>Welcome to Bean & Bloom</h2>
+      <p>Experience the best coffee in town.</p>
+    </section>
+    <section id="menu">
+      <h2>Our Menu</h2>
+      <div class="menu-items">
+        <div class="menu-item" data-category="espresso">
+          <h3>Espresso</h3>
+          <p>$3.50</p>
+        </div>
+        <div class="menu-item" data-category="latte">
+          <h3>Latte</h3>
+          <p>$4.00</p>
+        </div>
+        <div class="menu-item" data-category="tea">
+          <h3>Tea</h3>
+          <p>$2.50</p>
+        </div>
+      </div>
+      <button id="filter-button">Filter by Category</button>
+    </section>
+  </main>
+  
+<script>const filterButton = document.getElementById('filter-button');
+const menuItems = document.querySelectorAll('.menu-item');
+const categories = ["espresso","latte","tea","all"];
+let index = -1;
+
+filterButton.addEventListener('click', () => {
+  index = (index + 1) % categories.length;
+  const selected = categories[index];
+  menuItems.forEach(item => {
+    const category = item.getAttribute('data-category');
+    if (selected !== 'all' && category !== selected) {
+      item.hidden = true;
+    } else {
+      item.hidden = false;
+    }
+  });
+  filterButton.textContent = selected;
+});</script></body></html>
