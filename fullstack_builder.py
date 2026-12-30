@@ -30,6 +30,9 @@ def install(app,db,DB,PORT,model_enabled,model_token,model_lock):
   with db() as c:return [row(r) for r in c.execute("SELECT * FROM web_projects ORDER BY updated DESC LIMIT 100")]
  @app.post("/api/web-projects")
  def new(body:dict):
+  if "definition" in body:
+   if set(body)!={"definition"}:raise HTTPException(422,"Send only the validated project definition")
+   return persist(body["definition"])
   try:d=template(body.get("template"))
   except (ValueError,TypeError):raise HTTPException(422,"Choose a valid template")
   return persist(d)
